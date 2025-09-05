@@ -1,0 +1,105 @@
+# Composer
+/vendor/
+composer.phar
+composer.lock
+
+# Dependencies
+/node_modules/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+/logs/
+/storage/logs/
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# Temporary files and directories
+/temp/
+/tmp/
+*.tmp
+*.temp
+
+# PDF Cleaner specific
+/tests/fixtures/
+/tests/output/
+/examples/test_files/
+/examples/output/
+
+# Temporary image extraction directory
+/pdf-cleaner-images/
+*/pdf-cleaner-images/
+
+# Backup files
+*.backup.*
+*.bak
+
+# Configuration files with sensitive data
+config.local.php
+.env
+.env.local
+.env.*.local
+
+# Cache directories
+/cache/
+*.cache
+
+# PHPUnit
+.phpunit.result.cache
+/phpunit.xml
+
+# PHP CS Fixer
+.php_cs.cache
+
+# PHP Storm
+.phpstorm.meta.php
+
+# Xdebug
+xdebug.log
+
+# Build artifacts
+/build/
+/dist/
+
+# Documentation generated files
+/docs/generated/
+
+# Test output
+/test-output/
+/test-results/
+
+# Sample PDFs (don't commit test documents that might contain real PII)
+*.pdf
+!examples/sample_*.pdf
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.rar

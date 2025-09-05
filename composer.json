@@ -1,0 +1,32 @@
+{
+    "name": "pdf-pi-cleaner/core",
+    "description": "A PHP library for securely anonymizing personal information in PDF files for AI training purposes",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "PDF PI Cleaner",
+            "email": "info@example.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "smalot/pdfparser": "^2.0",
+        "tecnickcom/tcpdf": "^6.6"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "PDFPICleaner\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PDFPICleaner\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
