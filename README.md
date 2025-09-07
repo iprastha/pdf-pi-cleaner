@@ -1,280 +1,263 @@
-# PDF Personal Information Cleaner
+# PDF PI Cleaner
 
-A secure PHP library for anonymizing personal information in PDF documents, specifically designed for creating AI training datasets from financial documents while preserving layout and visual structure.
+A secure Python library for anonymizing personal information in PDF files for AI training and data sharing.
 
-## 🚀 Features
+## Overview
 
-- **Complete Security**: Reconstructs PDFs from scratch - zero chance of original PII recovery
-- **Layout Preservation**: Maintains fonts, positioning, images, and visual structure
-- **Smart Detection**: Advanced regex patterns for names, emails, phones, SSNs, credit cards, addresses, and more
-- **Realistic Anonymization**: Generates contextually appropriate fake data (names, numbers, addresses)
-- **Custom Patterns**: Add industry-specific detection patterns
-- **Batch Processing**: Clean multiple PDFs in bulk
-- **Validation**: Verify PII removal with confidence scoring
-- **Financial Focus**: Optimized for bank statements, loan documents, tax forms, etc.
+PDF PI Cleaner automatically detects and replaces personal identifiable information (PII) in PDF documents while preserving the original layout and formatting. This makes it ideal for cleaning financial documents, invoices, medical records, and other sensitive PDFs before using them for AI training or sharing with third parties.
 
-## 📋 Requirements
+## Features
 
-- PHP 7.4 or higher
-- Composer
-- GD extension (optional, for image placeholders)
+- 🔍 **Advanced PII Detection**: Detects names, emails, phone numbers, SSNs, credit cards, addresses, and more
+- 🎨 **Layout Preservation**: Maintains original document formatting and structure
+- 🖼️ **Image Handling**: Preserves or removes images as needed
+- 🎲 **Realistic Fake Data**: Generates contextually appropriate replacement data using Faker
+- 🔄 **Batch Processing**: Process multiple PDFs efficiently
+- 📊 **Detailed Reports**: Generate reports showing what was anonymized
+- ⚙️ **Configurable**: Customize detection patterns, confidence thresholds, and processing options
+- 🚀 **CLI and API**: Use via command line or integrate into your applications
 
-## 🛠 Installation
+## Installation
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/yourusername/pdf-pi-cleaner.git
 cd pdf-pi-cleaner
 
-# Install dependencies
-composer install
+# Install in development mode
+pip install -e .
+
+# Or install dependencies directly
+pip install -r requirements.txt
 ```
 
-## 🎯 Quick Start
-
-### Basic Usage
-
-```php
-<?php
-require_once 'vendor/autoload.php';
-
-use PDFPICleaner\PDFCleaner;
-
-// Initialize the cleaner
-$cleaner = new PDFCleaner([
-    'anonymization_level' => 'standard',
-    'preserve_images' => true,
-    'backup_original' => true
-]);
-
-// Clean the PDF
-$result = $cleaner->cleanPDF('input.pdf', 'cleaned_output.pdf');
-
-if ($result['success']) {
-    echo "✓ Cleaned successfully!\\n";
-    echo "Detections: " . count($result['detections']) . "\\n";
-    echo "Anonymizations: " . $result['anonymizations'] . "\\n";
-} else {
-    echo "✗ Cleaning failed: " . implode(', ', $result['errors']) . "\\n";
-}
-```
+## Quick Start
 
 ### Command Line Usage
 
 ```bash
-# Basic cleaning
-php examples/clean_pdf.php input.pdf output.pdf
+# Clean a single PDF
+python -m pdf_pi_cleaner.cli clean input.pdf output.pdf
 
-# Advanced options
-php examples/clean_pdf.php input.pdf output.pdf --level=aggressive --verbose
+# Preview what would be cleaned
+python -m pdf_pi_cleaner.cli clean --preview input.pdf output.pdf
 
-# Batch processing
-php examples/batch_clean.php ./input_folder ./output_folder --recursive
+# Clean only specific PII types
+python -m pdf_pi_cleaner.cli clean --pii-types email --pii-types phone input.pdf output.pdf
+
+# Batch process a directory
+python -m pdf_pi_cleaner.cli batch input_folder/ output_folder/
+
+# Analyze a PDF without cleaning
+python -m pdf_pi_cleaner.cli analyze input.pdf
 ```
 
-## 🔧 Configuration Options
+### Python API Usage
 
-```php
-$config = [
-    // Security level: minimal, standard, aggressive
-    'anonymization_level' => 'standard',
-    
-    // Preserve original layout and images
-    'preserve_layout' => true,
-    'preserve_images' => true,
-    
-    // Create backup of original file
-    'backup_original' => true,
-    
-    // Validation and logging
-    'validation' => true,
-    'log_level' => 'error', // debug, info, warning, error
-    
-    // Custom patterns
-    'custom_patterns' => [
-        'custom_id' => '/\\bID[\\s#:]*([A-Z]\\d{6})\\b/i'
-    ],
-    
-    // Skip specific detection types
-    'excluded_types' => ['name'], // Skip name detection if too many false positives
-];
+```python
+from pathlib import Path
+from pdf_pi_cleaner import PDFCleaner, CleaningConfig
+
+# Create cleaner with custom config
+config = CleaningConfig(
+    confidence_threshold=0.7,
+    preserve_layout=True,
+    preserve_images=True,
+    faker_locale='en_US'
+)
+
+cleaner = PDFCleaner(config)
+
+# Clean a PDF
+result = cleaner.clean_pdf(
+    input_file=Path("input.pdf"),
+    output_file=Path("cleaned.pdf"),
+    create_report=True
+)
+
+if result.success:
+    print(f"✅ Cleaned successfully!")
+    print(f"Replacements made: {result.replacements_made}")
+    print(f"PII types found: {result.pii_types_found}")
+else:
+    print(f"❌ Error: {result.error_message}")
 ```
 
-## 🔍 Detection Types
+## Supported PII Types
 
-The system automatically detects and anonymizes:
+- **Personal**: Names, email addresses, phone numbers, dates of birth
+- **Financial**: Credit card numbers, account numbers, routing numbers
+- **Government**: Social Security Numbers, passport numbers, driver's license numbers
+- **Technical**: IP addresses, URLs
+- **Business**: Employee IDs, customer numbers (via custom patterns)
+- **Medical**: Medical record numbers, NPI numbers (via built-in patterns)
 
-| Type | Description | Example |
-|------|-------------|---------|
-| **email** | Email addresses | `john@example.com` → `sarah@demo.org` |
-| **phone** | Phone numbers | `(555) 123-4567` → `(789) 456-1234` |
-| **ssn** | Social Security Numbers | `123-45-6789` → `987-65-4321` |
-| **credit_card** | Credit card numbers | `4111 1111 1111 1111` → `4532 8765 9012 3456` |
-| **name** | Personal names | `John Smith` → `Michael Johnson` |
-| **address** | Street addresses | `123 Main St` → `456 Oak Ave` |
-| **zip_code** | ZIP codes | `12345-6789` → `98765-4321` |
-| **account_number** | Bank account numbers | `Account: 123456789` → `Account: 987654321` |
-| **routing_number** | Bank routing numbers | `Routing: 123456789` → `Routing: 987654321` |
-| **date_of_birth** | Birth dates | `01/15/1980` → `03/22/1975` |
+## Configuration
 
-## 💡 Examples
+### Configuration File
 
-### 1. Custom Patterns for Financial Data
+Create `~/.config/pdf-pi-cleaner/config.yaml`:
 
-```php
-$cleaner = new PDFCleaner();
+```yaml
+# Detection settings
+confidence_threshold: 0.7
+pii_types: null  # null means all types
 
-// Add custom patterns
-$cleaner->addPattern('loan_id', '/\\bLoan[\\s#:]*([A-Z]{3}\\d{7})\\b/i');
-$cleaner->addPattern('policy_num', '/\\bPolicy[\\s#:]*([A-Z]{2}\\d{8})\\b/i');
+# Processing settings
+preserve_layout: true
+preserve_images: true
+consistent_replacements: true
 
-$result = $cleaner->cleanPDF('financial_doc.pdf', 'cleaned_doc.pdf');
+# Anonymization settings
+faker_locale: "en_US"
+faker_seed: null
+
+# Custom patterns
+custom_patterns:
+  employee_id: "\\bEMP-\\d{6}\\b"
+  project_code: "\\bPRJ-[A-Z]{3}-\\d{4}\\b"
 ```
 
-### 2. Batch Processing
+### Environment Variables
 
-```php
-// Process entire directory
-php examples/batch_clean.php ./financial_docs ./cleaned_docs --recursive --verbose
+```bash
+export PDF_PI_CLEANER_CONFIG="/path/to/config.yaml"
 ```
 
-### 3. Validation
+## Advanced Usage
 
-```php
-// Verify cleaning effectiveness
-$validation = $cleaner->validateCleaning('cleaned.pdf', $originalDetections);
+### Custom PII Patterns
 
-echo "Clean: " . ($validation['is_clean'] ? 'Yes' : 'No') . "\\n";
-echo "Confidence: " . ($validation['confidence'] * 100) . "%\\n";
-```
+```python
+from pdf_pi_cleaner import PDFCleaner, CleaningConfig
 
-## 🛡️ Security Guarantees
-
-### Complete Reconstruction
-- **No overlay approach**: Original text is never preserved in hidden layers
-- **Fresh PDF generation**: Built entirely from anonymized content using TCPDF
-- **Zero data leakage**: Impossible to extract original PII from cleaned documents
-
-### Validation System
-- **Automated verification**: Confirms PII removal with confidence scoring
-- **Pattern re-detection**: Scans cleaned documents for missed sensitive data
-- **Manual inspection tools**: Easy verification of anonymization quality
-
-## 🎨 Layout Preservation
-
-### Visual Fidelity
-- **Font matching**: Preserves original fonts where possible
-- **Positioning**: Maintains text coordinates and alignment
-- **Images**: Extracts and preserves images, charts, and graphics
-- **Structure**: Keeps headers, footers, and page layout
-
-### Smart Replacement
-- **Format preservation**: Maintains number formatting, date styles, etc.
-- **Length consistency**: Replacement text matches original length when possible
-- **Context awareness**: Generates appropriate replacements based on document type
-
-## 📊 Use Cases
-
-### AI Training Datasets
-- **Financial ML models**: Train on realistic financial documents without PII exposure
-- **Document classification**: Create labeled datasets from real documents
-- **OCR training**: Improve text recognition on financial forms
-- **Layout analysis**: Train models to understand document structure
-
-### Compliance & Privacy
-- **GDPR compliance**: Safe document sharing within organizations
-- **HIPAA compliance**: Healthcare document anonymization
-- **Data minimization**: Remove PII for analytics and research
-- **Third-party sharing**: Safely share documents with vendors/partners
-
-## 🔧 Advanced Usage
-
-### Custom Anonymization Levels
-
-```php
-// Minimal: Only high-confidence patterns
-$cleaner->setAnonymizationLevel('minimal');
-
-// Aggressive: Include potential ID patterns
-$cleaner->setAnonymizationLevel('aggressive');
-```
-
-### Image Handling
-
-```php
-// Disable image preservation for faster processing
-$cleaner = new PDFCleaner(['preserve_images' => false]);
-
-// Custom image extraction directory
-$cleaner = new PDFCleaner([
-    'temp_dir' => '/custom/temp/directory'
-]);
-```
-
-### Error Handling
-
-```php
-try {
-    $result = $cleaner->cleanPDF($input, $output);
-    
-    if (!$result['success']) {
-        foreach ($result['errors'] as $error) {
-            error_log("Cleaning error: " . $error);
-        }
-    }
-    
-} catch (Exception $e) {
-    error_log("Critical error: " . $e->getMessage());
+# Add custom patterns
+custom_patterns = {
+    "employee_id": r"\\bEMP-\\d{6}\\b",
+    "policy_number": r"\\bPOL\\d{8}\\b"
 }
+
+config = CleaningConfig(custom_patterns=custom_patterns)
+cleaner = PDFCleaner(config)
 ```
 
-## 📈 Performance
+### Batch Processing with Error Handling
 
-### Optimization Tips
-- **Batch processing**: Use batch mode for multiple files
-- **Image settings**: Disable image preservation if not needed
-- **Logging levels**: Use 'error' level in production
-- **Validation**: Skip validation for trusted input to improve speed
+```python
+results = cleaner.batch_clean_pdfs(
+    input_dir=Path("input_pdfs"),
+    output_dir=Path("cleaned_pdfs"),
+    pattern="*.pdf",
+    create_reports=True
+)
 
-### Typical Performance
-- **Small PDFs (1-5 pages)**: 1-3 seconds
-- **Medium PDFs (10-20 pages)**: 5-10 seconds
-- **Large PDFs (50+ pages)**: 15-30 seconds
-- **Batch processing**: ~2 seconds per file average
+for result in results:
+    if result.success:
+        print(f"✅ {result.output_file.name}: {result.replacements_made} replacements")
+    else:
+        print(f"❌ {result.output_file.name}: {result.error_message}")
+```
 
-## 🤝 Contributing
+### Selective PII Cleaning
+
+```python
+from pdf_pi_cleaner.core.detector import PIIType
+
+config = CleaningConfig(
+    pii_types={PIIType.EMAIL, PIIType.PHONE, PIIType.SSN},
+    confidence_threshold=0.8
+)
+```
+
+## Architecture
+
+```
+pdf-pi-cleaner/
+├── src/pdf_pi_cleaner/
+│   ├── core/
+│   │   ├── extractor.py      # PDF text extraction
+│   │   ├── detector.py       # PII detection
+│   │   ├── anonymizer.py     # Data anonymization
+│   │   ├── layout.py         # Layout analysis
+│   │   ├── reconstructor.py  # PDF reconstruction
+│   │   └── cleaner.py        # Main orchestrator
+│   ├── config/
+│   │   ├── settings.py       # Configuration management
+│   │   └── patterns.py       # Pattern management
+│   ├── utils/
+│   │   ├── logging_config.py # Logging utilities
+│   │   └── validation.py     # Input validation
+│   └── cli.py                # Command-line interface
+├── tests/                    # Test suite
+├── examples/                 # Usage examples
+└── requirements.txt
+```
+
+## Security Considerations
+
+- **Complete Reconstruction**: Creates entirely new PDFs to prevent data leakage
+- **No Overlays**: Doesn't use text overlays that could be removed
+- **Secure Patterns**: Uses carefully crafted regex patterns to avoid false positives
+- **Validation**: Comprehensive input validation and error handling
+- **Logging**: Secure logging that doesn't expose sensitive data
+
+## Performance
+
+- **Efficient Processing**: Uses PyMuPDF for fast PDF manipulation
+- **Memory Optimization**: Processes large PDFs without excessive memory usage
+- **Batch Optimization**: Efficient batch processing for multiple files
+- **Configurable Limits**: File size limits and processing controls
+
+## Testing
+
+```bash
+# Run all tests
+pytest
+
+# Run specific test modules
+pytest tests/test_detector.py
+pytest tests/test_anonymizer.py
+
+# Run with coverage
+pytest --cov=src/pdf_pi_cleaner --cov-report=html
+```
+
+## Contributing
 
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Add tests for new functionality
+5. Run the test suite (`pytest`)
+6. Commit your changes (`git commit -m 'Add amazing feature'`)
+7. Push to the branch (`git push origin feature/amazing-feature`)
+8. Open a Pull Request
 
-## 📝 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## ⚠️ Important Notes
+## Changelog
 
-### Legal Disclaimer
-- **Test thoroughly**: Always validate results before using cleaned documents
-- **Compliance**: Verify compliance with your specific regulatory requirements
-- **Backup originals**: Keep secure backups of original documents
-- **Review patterns**: Customize detection patterns for your specific use case
+### v1.0.0
+- Initial release
+- Core PII detection and anonymization
+- PDF layout preservation
+- CLI and Python API
+- Batch processing
+- Configuration system
+- Comprehensive test suite
 
-### Known Limitations
-- **Text-based only**: Cannot anonymize text embedded in images
-- **Layout approximation**: Complex layouts may need manual review
-- **Font availability**: Some fonts may be substituted if not available
-- **Large files**: Very large PDFs (100+ MB) may require additional memory
+## Support
 
-## 📞 Support
+- 📚 **Documentation**: Check the `examples/` directory for usage examples
+- 🐛 **Bug Reports**: Open an issue on GitHub
+- 💡 **Feature Requests**: Open an issue with the "enhancement" label
+- 🤝 **Questions**: Start a discussion on GitHub
 
-For questions, issues, or feature requests:
-- Open an issue on GitHub
-- Check existing documentation and examples
-- Review the source code for advanced customization
+## Acknowledgments
 
----
-
-**Ready to clean your PDFs securely? Start with the examples above!** 🚀
+- [PyMuPDF](https://github.com/pymupdf/PyMuPDF) for PDF processing
+- [ReportLab](https://www.reportlab.com/) for PDF generation
+- [Faker](https://faker.readthedocs.io/) for fake data generation
+- [Rich](https://github.com/Textualize/rich) for beautiful CLI output

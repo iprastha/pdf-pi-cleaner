@@ -4,7 +4,13 @@
       "WebFetch(domain:github.com)",
       "WebSearch",
       "Bash(composer install:*)",
-      "Bash(php:*)"
+      "Bash(php:*)",
+      "Bash(python3 -m pip install:*)",
+      "Bash(pip3:*)",
+      "Bash(python3:*)",
+      "Bash(source:*)",
+      "Bash(pip install:*)",
+      "Bash(pdf-pi-cleaner:*)"
     ],
     "deny": [],
     "ask": []
